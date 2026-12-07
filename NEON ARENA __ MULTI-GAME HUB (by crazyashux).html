@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEON ARENA // MULTI-GAME HUB | @crazyashux</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           1. CYBER-ESPORTS & FINTECH DESIGN TOKENS
+           ========================================================= */
+        :root {
+            --bg-obsidian: #06080f;
+            --bg-surface: rgba(12, 16, 28, 0.88);
+            --bg-elevated: rgba(18, 24, 42, 0.95);
+            --cyan: #00f5d4;
+            --emerald: #00f5a0;
+            --violet: #7b2cbf;
+            --violet-glow: #9d4edd;
+            --gold: #ffb703;
+            --danger: #ff3b6b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-cyan: rgba(0, 245, 212, 0.35);
+            --font-ui: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            background-color: var(--bg-obsidian);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            overflow-x: hidden;
+        }
+
+        body.in-game-lock {
+            overflow: hidden;
+            height: 100vh;
+            touch-action: none;
+        }
+
+        /* Ambient Cyber Background */
+        .bg-grid-fx {
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 245, 212, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(123, 44, 191, 0.14) 0%, transparent 45%),
+                linear-gradient(rgba(0, 245, 212, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 212, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* =========================================================
+           2. TOP NAVIGATION BAR
+           ========================================================= */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(6, 8, 15, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .brand-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--cyan), var(--violet));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #050811;
+            box-shadow: 0 0 16px rgba(0, 245, 212, 0.45);
+        }
+
+        .brand-name {
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: 0.4px;
+        }
+
+        .brand-name span {
+            color: var(--cyan);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            display: block;
+            line-height: 1;
+        }
+
+        .pill-chip {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 6px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .pill-chip:hover {
+            border-color: var(--border-cyan);
+            transform: translateY(-1px);
+        }
+
+        .id-chip {
+            font-family: var(--font-mono);
+            color: var(--cyan);
+            border-color: rgba(0, 245, 212, 0.25);
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+        }
+
+        /* 3-Way Control Switcher [AUTO | TOUCH | PC] */
+        .ctrl-switch {
+            display: flex;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .ctrl-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 5px 9px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .ctrl-btn.active {
+            background: linear-gradient(135deg, var(--cyan), var(--emerald));
+            color: #050811;
+            box-shadow: 0 0 12px rgba(0, 245, 212, 0.45);
+        }
+
+        .wallet-pill {
+            background: rgba(0, 245, 160, 0.1);
+            border: 1px solid rgba(0, 245, 160, 0.35);
+            color: var(--emerald);
+            font-family: var(--font-mono);
+            font-weight: 800;
+        }
+
+        .btn-dep-quick {
+            background: linear-gradient(135deg, var(--gold), #fb8500);
+            color: #050811;
+            border: none;
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-family: var(--font-ui);
+            font-weight: 800;
+            font-size: 0.76rem;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(255, 183, 3, 0.35);
+            transition: transform 0.15s ease;
+        }
+
+        .btn-dep-quick:hover {
+            transform: translateY(-1px);
+        }
+
+        .icon-square {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .icon-square:hover {
+            border-color: var(--cyan);
+        }
+
+        /* =========================================================
+           3. MAIN HUB LAYOUT
+           ========================================================= */
+        .hub-container {
+            position: relative;
+            z-index: 5;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 18px 16px 48px;
+        }
+
+        /* Hero + 5-Digit Live Room Quick Bar */
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(16, 22, 38, 0.92), rgba(28, 16, 48, 0.88));
+            border: 1px solid rgba(0, 245, 212, 0.25);
+            border-radius: 22px;
+            padding: 22px;
+            margin-bottom: 22px;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--violet-glow), var(--gold), transparent);
+        }
+
+        @media (max-width: 860px) {
+            .hero-banner {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--gold);
+            background: rgba(255, 183, 3, 0.12);
+            border: 1px solid rgba(255, 183, 3, 0.3);
+            padding: 4px 10px;
+            border-radius: 99px;
+            margin-bottom: 10px;
+        }
+
+        .hero-title {
+            font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+            font-weight: 800;
+            line-height: 1.12;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ffffff 25%, var(--cyan) 70%, var(--violet-glow) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .hero-stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+        }
+
+        .stat-pill {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 10px;
+            border-radius: 10px;
+            color: var(--text-muted);
+        }
+
+        .stat-pill strong {
+            color: var(--cyan);
+        }
+
+        /* 5-Digit Room Quick Widget */
+        .room-box {
+            background: rgba(6, 9, 18, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 16px;
+        }
+
+        .room-box-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .room-box-head h3 {
+            font-size: 0.95rem;
+            color: #fff;
+        }
+
+        .room-input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .cyber-input {
+            width: 100%;
+            background: rgba(12, 16, 28, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 11px;
+            padding: 10px 12px;
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .cyber-input:focus {
+            border-color: var(--cyan);
+        }
+
+        .code-5 {
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: 5px;
+            color: var(--gold);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cyan), var(--emerald));
+            color: #050811;
+            border: none;
+            border-radius: 11px;
+            padding: 11px 16px;
+            font-family: var(--font-ui);
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(0, 245, 212, 0.35);
+        }
+
+        .btn-violet {
+            background: linear-gradient(135deg, var(--violet-glow), var(--violet));
+            color: #fff;
+            border: none;
+            border-radius: 11px;
+            padding: 10px 14px;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* =========================================================
+           4. 6-GAME ARCADE GRID
+           ========================================================= */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 960px) {
+            .games-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .game-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-cyan);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+        }
+
+        .game-art {
+            height: 118px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .game-badge-top {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 800;
+        }
+
+        .tag-genre {
+            background: rgba(6, 8, 15, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 3px 8px;
+            border-radius: 7px;
+            color: #fff;
+        }
+
+        .tag-mult {
+            background: rgba(255, 183, 3, 0.2);
+            border: 1px solid rgba(255, 183, 3, 0.5);
+            padding: 3px 8px;
+            border-radius: 7px;
+            color: var(--gold);
+        }
+
+        .game-body {
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+            color: #fff;
+        }
+
+        .game-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+            margin-bottom: 12px;
+            flex: 1;
+        }
+
+        .game-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 12px;
+        }
+
+        .game-actions {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 8px;
+        }
+
+        .btn-play-game {
+            background: linear-gradient(135deg, var(--cyan), var(--emerald));
+            color: #050811;
+            border: none;
+            border-radius: 11px;
+            padding: 10px;
+            font-family: var(--font-ui);
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        .btn-play-game:hover {
+            opacity: 0.92;
+        }
+
+        .btn-room-game {
+            background: rgba(123, 44, 191, 0.22);
+            border: 1px solid rgba(157, 78, 221, 0.5);
+            color: #e0aaff;
+            border-radius: 11px;
+            padding: 10px 6px;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 0.74rem;
+            cursor: pointer;
+        }
+
+        .btn-room-game:hover {
+            background: rgba(123, 44, 191, 0.4);
+        }
+
+        /* =========================================================
+           5. HUB TABS: LIVE ROOMS | WALLET & LEDGER | LEADERBOARD
+           ========================================================= */
+        .hub-tabs-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .hub-tab-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .hub-tab-btn.active {
+            background: rgba(0, 245, 212, 0.14);
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .panel-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 18px;
+        }
+
+        .rooms-table {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 12px;
+        }
+
+        .live-room-card {
+            background: rgba(6, 9, 18, 0.75);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .wallet-split {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 18px;
+        }
+
+        @media (max-width: 760px) {
+            .wallet-split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ledger-list {
+            max-height: 250px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .ledger-item {
+            background: rgba(6, 9, 18, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 9px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+
+        /* =========================================================
+           6. ACTIVE GAME STAGE & OVERLAY HUD
+           ========================================================= */
+        .game-stage {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: var(--bg-obsidian);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stage-hud {
+            position: relative;
+            z-index: 55;
+            background: rgba(6, 8, 15, 0.9);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hud-badge {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            padding: 5px 10px;
+            border-radius: 9px;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .btn-exit-stage {
+            background: rgba(255, 59, 107, 0.16);
+            border: 1px solid rgba(255, 59, 107, 0.45);
+            color: #ff7597;
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-family: var(--font-ui);
+            font-weight: 800;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .stage-body {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Interactive DOM Overlays inside Stage (for Aviator & Mines) */
+        .dom-game-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 52;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            overflow-y: auto;
+        }
+
+        /* Mines 5x5 Grid Styling */
+        .mines-wrapper {
+            width: 100%;
+            max-width: 780px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-cyan);
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+
+        @media (max-width: 700px) {
+            .mines-wrapper {
+                grid-template-columns: 1fr;
+                max-width: 420px;
+            }
+        }
+
+        .mines-grid-5x5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            aspect-ratio: 1 / 1;
+            max-width: 380px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .mine-tile {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(0, 245, 212, 0.25);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+
+        .mine-tile:hover:not(.revealed) {
+            background: rgba(0, 245, 212, 0.15);
+            transform: scale(1.04);
+        }
+
+        .mine-tile.revealed.safe {
+            background: rgba(0, 245, 160, 0.2);
+            border-color: var(--emerald);
+            box-shadow: inset 0 0 14px rgba(0, 245, 160, 0.35);
+        }
+
+        .mine-tile.revealed.boom {
+            background: rgba(255, 59, 107, 0.28);
+            border-color: var(--danger);
+            box-shadow: inset 0 0 16px rgba(255, 59, 107, 0.5);
+        }
+
+        /* Aviator Control Dock */
+        .aviator-dock {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 54;
+            width: calc(100% - 28px);
+            max-width: 560px;
+            background: rgba(12, 16, 28, 0.92);
+            border: 1px solid var(--border-cyan);
+            border-radius: 18px;
+            padding: 14px;
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        /* =========================================================
+           7. DYNAMIC TOUCH CONTROLS OVERLAY (ALL CANVAS GAMES)
+           ========================================================= */
+        .touch-overlay {
+            position: absolute;
+            bottom: 18px;
+            left: 18px;
+            right: 18px;
+            z-index: 56;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+        }
+
+        .joy-ring {
+            width: 118px;
+            height: 118px;
+            border-radius: 50%;
+            background: rgba(0, 245, 212, 0.08);
+            border: 2px solid rgba(0, 245, 212, 0.38);
+            position: relative;
+            pointer-events: auto;
+            touch-action: none;
+        }
+
+        .joy-knob {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--cyan), #0077b6);
+            border: 2px solid #fff;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 16px rgba(0, 245, 212, 0.7);
+            pointer-events: none;
+        }
+
+        .lr-pad {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .pad-btn {
+            width: 68px;
+            height: 68px;
+            border-radius: 18px;
+            background: rgba(12, 16, 28, 0.85);
+            border: 2px solid var(--cyan);
+            color: var(--cyan);
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .pad-btn:active {
+            background: var(--cyan);
+            color: #050811;
+        }
+
+        .action-cluster {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .act-circle {
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            font-family: var(--font-mono);
+            font-weight: 800;
+            font-size: 0.74rem;
+            color: #050811;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            touch-action: none;
+        }
+
+        .act-circle:active {
+            transform: scale(0.92);
+        }
+
+        /* =========================================================
+           8. MODALS & TOAST
+           ========================================================= */
+        .modal-mask {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(3, 5, 11, 0.86);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-cyan);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 440px;
+            padding: 22px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+        }
+
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .close-x {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .chip-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .amt-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 7px 2px;
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .amt-btn:hover {
+            border-color: var(--emerald);
+            color: var(--emerald);
+        }
+
+        .qr-sim-box {
+            background: rgba(0, 245, 212, 0.06);
+            border: 1px dashed rgba(0, 245, 212, 0.4);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 0.78rem;
+        }
+
+        #toastMsg {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            z-index: 100;
+            background: rgba(12, 16, 28, 0.96);
+            border: 1px solid var(--cyan);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            white-space: nowrap;
+        }
+
+        #toastMsg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid-fx"></div>
+    <div id="toastMsg">Ready</div>
+
+    <!-- =========================================================
+         TOP NAVIGATION HEADER
+         ========================================================= -->
+    <header class="top-nav">
+        <div class="nav-group">
+            <div class="brand-logo" id="logoHomeBtn">
+                <div class="brand-badge">⚡</div>
+                <div class="brand-name">
+                    NEON ARENA
+                    <span>// @CRAZYASHUX HUB</span>
+                </div>
+            </div>
+
+            <div class="pill-chip id-chip" id="copyPlayerIdBtn" title="IP-Bound Unique Profile ID (Click to Copy)">
+                <span class="pulse-dot"></span>
+                <span id="navPlayerId">AX-SYNCING...</span>
+                <span>📋</span>
+            </div>
+        </div>
+
+        <div class="nav-group">
+            <!-- 3-Way Control Switcher -->
+            <div class="ctrl-switch" id="globalCtrlSwitch" title="Switch Touch / PC Controls">
+                <button class="ctrl-btn active" data-mode="AUTO">AUTO</button>
+                <button class="ctrl-btn" data-mode="TOUCH">TOUCH</button>
+                <button class="ctrl-btn" data-mode="PC">PC</button>
+            </div>
+
+            <div class="pill-chip wallet-pill" id="navWalletPill" title="Open Wallet & Ledger">
+                <span>₹</span>
+                <span id="navBalance">100.00</span>
+            </div>
+
+            <button class="btn-dep-quick" id="openDepositModalBtn">+ DEPOSIT / WITHDRAW</button>
+            <button class="icon-square" id="soundToggleBtn" title="Toggle Sound">🔊</button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         MAIN MULTI-GAME ARCADE HUB VIEW
+         ========================================================= -->
+    <main class="hub-container" id="hubView">
+        <!-- Hero & 5-Digit Room Quick Launcher -->
+        <section class="hero-banner">
+            <div>
+                <div class="hero-tag">🔥 6 LIVE ESPORTS GAMES • INSTANT INR WALLET</div>
+                <h1 class="hero-title">MULTI-GAME CYBER ARCADE</h1>
+                <p class="hero-desc">
+                    Compete across 6 high-voltage arcade & skill games. Play Solo or launch a <strong>5-Digit Live Match Room</strong> with custom stakes and win up to <strong>10x</strong> straight to your IP-linked wallet.
+                </p>
+                <div class="hero-stats-row">
+                    <div class="stat-pill">IP NODE: <strong id="heroIpMask">Detecting...</strong></div>
+                    <div class="stat-pill">TOTAL WINS: <strong id="heroWins">0</strong></div>
+                    <div class="stat-pill">CONTROLS: <strong id="heroCtrlHint">AUTO DETECT</strong></div>
+                </div>
+            </div>
+
+            <!-- 5-Digit Room Code Quick Join / Create -->
+            <div class="room-box">
+                <div class="room-box-head">
+                    <h3>🔑 5-Digit Live Match Room</h3>
+                    <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--emerald);">● LIVE SYNC</span>
+                </div>
+                <div class="room-input-group">
+                    <input type="text" id="quickRoomCodeInput" class="cyber-input code-5" maxlength="5" inputmode="numeric" placeholder="50291">
+                    <button class="btn-primary" id="quickJoinRoomBtn">JOIN ROOM</button>
+                </div>
+                <button class="btn-violet" id="openCreateRoomModalBtn">➕ CREATE CUSTOM / RANDOM 5-DIGIT ROOM</button>
+            </div>
+        </section>
+
+        <!-- 6-Game Arcade Grid -->
+        <div class="section-header">
+            <h2>🎮 SELECT ARENA GAME <span style="font-size:0.78rem; color:var(--cyan); font-family:var(--font-mono);">(6 PLAYABLE)</span></h2>
+            <span style="font-size:0.78rem; color:var(--text-muted);">Switch <code>[AUTO | TOUCH | PC]</code> anytime in top bar</span>
+        </div>
+
+        <section class="games-grid" id="gamesGrid"></section>
+
+        <!-- Bottom Hub Tabs: Live Rooms | Wallet | Leaderboard -->
+        <div class="hub-tabs-bar">
+            <button class="hub-tab-btn active" data-hubtab="roomsPane">🌐 Live 5-Digit Rooms</button>
+            <button class="hub-tab-btn" data-hubtab="walletPane">💳 Deposit & Withdraw Wallet</button>
+            <button class="hub-tab-btn" data-hubtab="leaderPane">🏆 Global IP Leaderboard</button>
+        </div>
+
+        <!-- PANE 1: ACTIVE 5-DIGIT ROOMS -->
+        <section class="panel-card" id="roomsPane">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <span style="font-size:0.86rem; font-weight:700;">Active 5-Digit Rooms Across All 6 Games</span>
+                <button class="btn-primary" style="padding:7px 12px; font-size:0.76rem;" id="refreshRoomsBtn">↻ Refresh Rooms</button>
+            </div>
+            <div class="rooms-table" id="activeRoomsGrid"></div>
+        </section>
+
+        <!-- PANE 2: DEPOSIT & WITHDRAWAL WALLET -->
+        <section class="panel-card hidden" id="walletPane">
+            <div class="wallet-split">
+                <div>
+                    <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Unified INR Wallet Balance</div>
+                    <div style="font-family:var(--font-mono); font-size:2.2rem; font-weight:800; color:var(--emerald); margin:4px 0;">
+                        ₹<span id="paneBalance">100.00</span>
+                    </div>
+                    <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:14px;">
+                        Linked to IP Profile <strong style="color:var(--cyan); font-family:var(--font-mono);" id="panePlayerId">AX-0000-0000</strong>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <button class="btn-primary" id="paneDepositBtn">＋ DEPOSIT ₹</button>
+                        <button class="btn-primary" id="paneWithdrawBtn" style="background:linear-gradient(135deg, var(--gold), #fb8500);">↗ WITHDRAW ₹</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">LIVE TRANSACTION HISTORY LEDGER</div>
+                    <div class="ledger-list" id="hubLedgerList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANE 3: LEADERBOARD -->
+        <section class="panel-card hidden" id="leaderPane">
+            <div style="font-size:0.86rem; font-weight:700; margin-bottom:10px;">Top IP Profiles — Neon Arena Multi-Game Season</div>
+            <div id="leaderboardList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         FULL-VIEWPORT ACTIVE GAME STAGE
+         ========================================================= -->
+    <section class="game-stage hidden" id="gameStage">
+        <div class="stage-hud">
+            <div class="hud-group">
+                <span class="hud-badge" style="color:var(--cyan);" id="hudGameTitle">GAME</span>
+                <span class="hud-badge" style="color:var(--gold);" id="hudRoomTag">SOLO MODE</span>
+            </div>
+
+            <div class="hud-group">
+                <span class="hud-badge" id="hudScoreBox">SCORE: 0</span>
+                <span class="hud-badge" style="color:var(--emerald);" id="hudStakeBox">WIN: ₹0.00</span>
+                <button class="btn-exit-stage" id="exitGameBtn">✕ EXIT TO HUB</button>
+            </div>
+        </div>
+
+        <div class="stage-body" id="stageBody">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Interactive DOM Layer for Mines 5x5 & Aviator Controls -->
+            <div class="dom-game-layer hidden" id="domGameLayer"></div>
+
+            <!-- Aviator Bottom Betting / Cashout Dock -->
+            <div class="aviator-dock hidden" id="aviatorDock">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">STAKE ₹</span>
+                    <input type="number" id="aviatorStakeInput" class="cyber-input" value="20" min="0" max="5000" style="width:95px; padding:7px 10px;">
+                    <button class="amt-btn" style="padding:7px 9px;" onclick="document.getElementById('aviatorStakeInput').value=0">FREE</button>
+                    <button class="amt-btn" style="padding:7px 9px;" onclick="document.getElementById('aviatorStakeInput').value=50">₹50</button>
+                </div>
+                <button class="btn-primary" id="aviatorActionBtn" style="min-width:170px; padding:11px 18px;">🚀 PLACE BET</button>
+            </div>
+
+            <!-- Dynamic Touch Controls Overlay -->
+            <div class="touch-overlay hidden" id="touchOverlay">
+                <!-- Left Control: Virtual Joystick OR Left/Right Buttons -->
+                <div id="touchLeftSlot"></div>
+                <!-- Right Control: Game-Specific Action Buttons -->
+                <div class="action-cluster" id="touchRightSlot"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         MODAL 1: CREATE 5-DIGIT LIVE ROOM
+         ========================================================= -->
+    <div class="modal-mask hidden" id="createRoomModal">
+        <div class="modal-box">
+            <div class="modal-top">
+                <h3>🚀 Create 5-Digit Live Room</h3>
+                <button class="close-x" data-close="createRoomModal">✕</button>
+            </div>
+
+            <div style="margin-bottom:12px;">
+                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:5px;">Select Arena Game</label>
+                <select id="roomGameSelect" class="cyber-input" style="font-family:var(--font-ui); font-weight:700;"></select>
+            </div>
+
+            <div style="margin-bottom:12px;">
+                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:5px;">5-Digit Room Code (Type Custom or Generate Random)</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="createRoomCodeInput" class="cyber-input code-5" maxlength="5" inputmode="numeric">
+                    <button class="btn-primary" id="roll5DigitBtn" style="background:rgba(255,183,3,0.2); color:var(--gold); border:1px solid var(--gold);">🎲 RANDOM</button>
+                </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:5px;">Entry Stake (Winner Takes 2.5x–3.5x Prize Pool)</label>
+                <div class="chip-row" style="grid-template-columns:repeat(4,1fr);" id="roomFeeChips">
+                    <button class="amt-btn" data-rfee="0" style="border-color:var(--emerald); color:var(--emerald);">FREE</button>
+                    <button class="amt-btn" data-rfee="10">₹10</button>
+                    <button class="amt-btn" data-rfee="50">₹50</button>
+                    <button class="amt-btn" data-rfee="100">₹100</button>
+                </div>
+            </div>
+
+            <button class="btn-primary" id="launchLiveRoomBtn" style="width:100%; padding:13px;">⚡ LAUNCH LIVE MATCH</button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: DEPOSIT & WITHDRAW WALLET MODAL
+         ========================================================= -->
+    <div class="modal-mask hidden" id="walletModal">
+        <div class="modal-box">
+            <div class="modal-top">
+                <h3>💳 Wallet — Deposit & Withdraw</h3>
+                <button class="close-x" data-close="walletModal">✕</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px;">
+                <button class="hub-tab-btn active" id="tabDepModal" style="text-align:center;">＋ DEPOSIT ₹</button>
+                <button class="hub-tab-btn" id="tabWitModal" style="text-align:center;">↗ WITHDRAW ₹</button>
+            </div>
+
+            <!-- DEPOSIT FORM -->
+            <div id="depositFormPane">
+                <div class="chip-row">
+                    <button class="amt-btn" data-qdep="50">+₹50</button>
+                    <button class="amt-btn" data-qdep="100">+₹100</button>
+                    <button class="amt-btn" data-qdep="250">+₹250</button>
+                    <button class="amt-btn" data-qdep="500">+₹500</button>
+                    <button class="amt-btn" data-qdep="1000">+₹1000</button>
+                </div>
+
+                <div class="qr-sim-box">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                        <rect width="48" height="48" rx="8" fill="#06080f"/>
+                        <rect x="6" y="6" width="14" height="14" stroke="#00f5d4" stroke-width="3"/>
+                        <rect x="28" y="6" width="14" height="14" stroke="#00f5d4" stroke-width="3"/>
+                        <rect x="6" y="28" width="14" height="14" stroke="#00f5d4" stroke-width="3"/>
+                        <rect x="28" y="28" width="6" height="6" fill="#ffb703"/>
+                        <rect x="36" y="36" width="6" height="6" fill="#00f5a0"/>
+                    </svg>
+                    <div>
+                        <div style="font-weight:800; color:var(--cyan);">UPI ID: crazyashux@upi</div>
+                        <div style="color:var(--text-muted); font-size:0.72rem;">Instant IP Wallet Credit • Zero Gateway Fee</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:10px;">
+                    <label style="display:block; font-size:0.74rem; color:var(--text-muted); margin-bottom:4px;">Deposit Amount (₹10 - ₹50,000)</label>
+                    <input type="number" id="depAmtInput" class="cyber-input" value="100" min="10" max="50000">
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <label style="display:block; font-size:0.74rem; color:var(--text-muted); margin-bottom:4px;">UPI Reference / UTR Number (Optional)</label>
+                    <input type="text" id="depUtrInput" class="cyber-input" placeholder="e.g. UTR492018442">
+                </div>
+
+                <button class="btn-primary" id="submitDepositBtn" style="width:100%; padding:13px;">⚡ CONFIRM DEPOSIT</button>
+            </div>
+
+            <!-- WITHDRAW FORM -->
+            <div id="withdrawFormPane" class="hidden">
+                <div style="background:rgba(0,245,160,0.08); border:1px solid rgba(0,245,160,0.3); padding:10px; border-radius:11px; margin-bottom:12px; font-size:0.8rem;">
+                    Available to Withdraw: <strong style="color:var(--emerald); font-family:var(--font-mono);">₹<span id="modalBalDisplay">100.00</span></strong>
+                </div>
+
+                <div style="margin-bottom:10px;">
+                    <label style="display:block; font-size:0.74rem; color:var(--text-muted); margin-bottom:4px;">Withdraw Amount (Min ₹50)</label>
+                    <input type="number" id="witAmtInput" class="cyber-input" value="50" min="50">
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <label style="display:block; font-size:0.74rem; color:var(--text-muted); margin-bottom:4px;">Your UPI ID or Bank Account</label>
+                    <input type="text" id="witUpiInput" class="cyber-input" placeholder="e.g. player@okaxis">
+                </div>
+
+                <button class="btn-primary" id="submitWithdrawBtn" style="width:100%; padding:13px; background:linear-gradient(135deg, var(--gold), #fb8500);">↗ REQUEST INSTANT PAYOUT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: POST-MATCH RESULT SUMMARY
+         ========================================================= -->
+    <div class="modal-mask hidden" id="matchResultModal">
+        <div class="modal-box" style="text-align:center;">
+            <div style="font-size:2.8rem; margin-bottom:4px;" id="resIcon">🏆</div>
+            <h3 style="font-size:1.35rem; margin-bottom:4px;" id="resTitle">VICTORY!</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:14px;" id="resSub">Match Summary</p>
+
+            <div style="background:rgba(0,245,160,0.1); border:1px solid rgba(0,245,160,0.35); border-radius:14px; padding:12px; margin-bottom:16px;">
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Net Wallet Credited</div>
+                <div style="font-family:var(--font-mono); font-size:1.75rem; font-weight:800; color:var(--emerald);" id="resCashWon">+₹0.00</div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <button class="btn-primary" id="playAgainBtn">↻ PLAY AGAIN</button>
+                <button class="btn-violet" id="backToHubBtn">🏠 ALL 6 GAMES</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. GAME CATALOG METADATA (ALL 6 PLAYABLE GAMES)
+           ========================================================= */
+        const GAMES_CATALOG = [
+            {
+                id: 'cash_clash',
+                title: 'Cash Clash Arena',
+                genre: 'TOP-DOWN SURVIVAL',
+                maxMult: 'UP TO 3.5x',
+                players: '142 Online',
+                desc: 'Dodge plasma security drones, collect cyber-coins, and trigger Nitro Dash & Magnet Pulse.',
+                accent: '#00f5d4',
+                touchType: 'JOYSTICK_DUAL'
+            },
+            {
+                id: 'aviator',
+                title: 'Cyber Aviator X',
+                genre: 'CRASH MULTIPLIER',
+                maxMult: 'UP TO 50x',
+                players: '289 Online',
+                desc: 'Watch the neon jet soar with a live multiplier curve. Hit CASH OUT before it explodes!',
+                accent: '#ff3b6b',
+                touchType: 'NONE'
+            },
+            {
+                id: 'mines',
+                title: 'Neon Mines 5x5',
+                genre: 'GRID RISK HUNTER',
+                maxMult: 'UP TO 24x',
+                players: '194 Online',
+                desc: 'Uncover glowing cyber-gems on a 5x5 grid. Avoid hidden plasma mines and cash out anytime.',
+                accent: '#00f5a0',
+                touchType: 'NONE'
+            },
+            {
+                id: 'flappy',
+                title: 'Cyber Drone Dash',
+                genre: 'LASER FLYER',
+                maxMult: 'UP TO 5x',
+                players: '98 Online',
+                desc: 'Pilot your hover-drone through shifting laser gates and grab energy rings for cash.',
+                accent: '#ffb703',
+                touchType: 'SINGLE_TAP'
+            },
+            {
+                id: 'breaker',
+                title: 'Neon Brick Breaker',
+                genre: 'ARCADE PADDLE',
+                maxMult: 'UP TO 4x',
+                players: '84 Online',
+                desc: 'Smash multi-layer cyber blocks, catch multi-ball & wide-paddle powerups to clear stages.',
+                accent: '#9d4edd',
+                touchType: 'LR_PAD'
+            },
+            {
+                id: 'racer',
+                title: 'Turbo Drift Highway',
+                genre: '3-LANE RACER',
+                maxMult: 'UP TO 6x',
+                players: '117 Online',
+                desc: 'Weave across high-speed neon highway lanes, dodge traffic, and collect Nitro Cash Orbs.',
+                accent: '#38bdf8',
+                touchType: 'LR_NITRO'
+            }
+        ];
+
+        /* =========================================================
+           2. IP-BASED UNIQUE TEMPORARY PROFILE ID & WALLET ENGINE
+           ========================================================= */
+        const STORAGE_KEY_PREFIX = 'neon_hub_ashux_v2_';
+        let userProfile = null;
+        let visitorIp = '127.0.0.1';
+
+        function fnv1aHash(str) {
+            let h = 0x811c9dc5;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 0x01000193);
+            }
+            return (h >>> 0);
+        }
+
+        function generateIpPlayerId(ip) {
+            const p1 = 1000 + (fnv1aHash(ip) % 9000);
+            const p2 = 1000 + (fnv1aHash(ip + '_crazyashux_salt') % 9000);
+            return `AX-${p1}-${p2}`;
+        }
+
+        function maskIpAddress(ip) {
+            if (ip.includes('.')) {
+                const seg = ip.split('.');
+                return `${seg[0]}.${seg[1]}.***.***`;
+            }
+            return ip.slice(0, 8) + ':***';
+        }
+
+        function loadProfileForId(id, ip) {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_PREFIX + id);
+                if (raw) {
+                    const obj = JSON.parse(raw);
+                    obj.ip = ip;
+                    if (!obj.highScores) obj.highScores = {};
+                    return obj;
+                }
+            } catch (e) {}
+
+            const fresh = {
+                id,
+                ip,
+                balance: 100.00,
+                wins: 0,
+                highScores: {
+                    cash_clash: 0,
+                    aviator: 0,
+                    mines: 0,
+                    flappy: 0,
+                    breaker: 0,
+                    racer: 0
+                },
+                ledger: [
+                    {
+                        type: 'WELCOME BONUS',
+                        desc: 'IP-Verified New Account Credit',
+                        amount: 100.00,
+                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    }
+                ]
+            };
+            saveUserProfile(fresh);
+            return fresh;
+        }
+
+        function saveUserProfile(prof = userProfile) {
+            if (!prof) return;
+            try {
+                localStorage.setItem(STORAGE_KEY_PREFIX + prof.id, JSON.stringify(prof));
+            } catch (e) {}
+            refreshWalletAndHubUI();
+        }
+
+        function addLedgerEntry(type, desc, amount) {
+            userProfile.ledger.unshift({
+                type,
+                desc,
+                amount,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            if (userProfile.ledger.length > 30) userProfile.ledger.length = 30;
+            saveUserProfile();
+        }
+
+        async function bootstrapIpIdentity() {
+            let fallbackSeed = localStorage.getItem('neon_hub_device_seed');
+            if (!fallbackSeed) {
+                fallbackSeed = navigator.userAgent + '_' + Math.random().toString(36).slice(2);
+                localStorage.setItem('neon_hub_device_seed', fallbackSeed);
+            }
+
+            try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 3200);
+                const res = await fetch('https://api.ipify.org?format=json', { signal: ctrl.signal });
+                clearTimeout(timer);
+                const json = await res.json();
+                visitorIp = (json && json.ip) ? json.ip : ('DEV-' + (fnv1aHash(fallbackSeed) % 99999));
+            } catch (err) {
+                visitorIp = 'NET-' + (fnv1aHash(fallbackSeed) % 99999);
+            }
+
+            const pid = generateIpPlayerId(visitorIp);
+            userProfile = loadProfileForId(pid, visitorIp);
+
+            document.getElementById('navPlayerId').textContent = pid;
+            document.getElementById('panePlayerId').textContent = pid;
+            document.getElementById('heroIpMask').textContent = maskIpAddress(visitorIp);
+            refreshWalletAndHubUI();
+        }
+
+        /* =========================================================
+           3. SYNTHESIZED WEB AUDIO ARCADE ENGINE
+           ========================================================= */
+        class ArcadeAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            beep(freq, type, dur, vol = 0.09, endFreq = null) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.type = type;
+                o.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + dur);
+                g.gain.setValueAtTime(vol, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                o.connect(g);
+                g.connect(this.ctx.destination);
+                o.start();
+                o.stop(this.ctx.currentTime + dur);
+            }
+            coin() { this.beep(880, 'sine', 0.1, 0.1, 1420); }
+            jump() { this.beep(320, 'triangle', 0.12, 0.09, 640); }
+            boom() { this.beep(130, 'sawtooth', 0.35, 0.16, 38); }
+            win() {
+                this.beep(523, 'triangle', 0.12, 0.12);
+                setTimeout(() => this.beep(659, 'triangle', 0.12, 0.12), 100);
+                setTimeout(() => this.beep(784, 'triangle', 0.25, 0.15), 200);
+            }
+        }
+        const sfx = new ArcadeAudio();
+
+        /* =========================================================
+           4. 3-WAY CONTROL SWITCHER [AUTO | TOUCH | PC]
+           ========================================================= */
+        let inputMode = 'AUTO';
+        const isTouchHardware = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        const inputState = {
+            left: false,
+            right: false,
+            up: false,
+            down: false,
+            joyX: 0,
+            joyY: 0,
+            actionPrimary: false,
+            actionSecondary: false
+        };
+
+        function shouldUseTouchUI() {
+            return (inputMode === 'TOUCH') || (inputMode === 'AUTO' && isTouchHardware);
+        }
+
+        document.querySelectorAll('#globalCtrlSwitch .ctrl-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#globalCtrlSwitch .ctrl-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                inputMode = btn.getAttribute('data-mode');
+                document.getElementById('heroCtrlHint').textContent = `${inputMode} MODE`;
+                if (activeSession.running) {
+                    configureStageTouchControls(activeSession.gameId);
+                }
+                showToast(`🎮 Controls Switched: ${inputMode}`);
+            });
+        });
+
+        window.addEventListener('keydown', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') inputState.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') inputState.right = true;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') inputState.up = true;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') inputState.down = true;
+            if (e.code === 'Space') {
+                if (activeSession.running) e.preventDefault();
+                inputState.actionPrimary = true;
+                if (activeSession.onPrimaryAction) activeSession.onPrimaryAction();
+            }
+            if (e.code === 'KeyE' || e.code === 'ShiftLeft') {
+                inputState.actionSecondary = true;
+                if (activeSession.onSecondaryAction) activeSession.onSecondaryAction();
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') inputState.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') inputState.right = false;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') inputState.up = false;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') inputState.down = false;
+            if (e.code === 'Space') inputState.actionPrimary = false;
+            if (e.code === 'KeyE' || e.code === 'ShiftLeft') inputState.actionSecondary = false;
+        });
+
+        function configureStageTouchControls(gameId) {
+            const overlay = document.getElementById('touchOverlay');
+            const leftSlot = document.getElementById('touchLeftSlot');
+            const rightSlot = document.getElementById('touchRightSlot');
+            const meta = GAMES_CATALOG.find(g => g.id === gameId);
+
+            leftSlot.innerHTML = '';
+            rightSlot.innerHTML = '';
+            inputState.joyX = 0;
+            inputState.joyY = 0;
+            inputState.left = false;
+            inputState.right = false;
+
+            if (!meta || meta.touchType === 'NONE' || !shouldUseTouchUI()) {
+                overlay.classList.add('hidden');
+                return;
+            }
+
+            overlay.classList.remove('hidden');
+
+            if (meta.touchType === 'JOYSTICK_DUAL') {
+                leftSlot.innerHTML = `<div class="joy-ring" id="stageJoyRing"><div class="joy-knob" id="stageJoyKnob"></div></div>`;
+                rightSlot.innerHTML = `
+                    <button class="act-circle" id="btnTouchPulse" style="background:radial-gradient(circle,#ffb703,#fb8500);">🧲<br>PULSE</button>
+                    <button class="act-circle" id="btnTouchDash" style="background:radial-gradient(circle,#00f5a0,#00f5d4);">⚡<br>DASH</button>
+                `;
+                bindVirtualJoystick();
+                document.getElementById('btnTouchDash').addEventListener('touchstart', e => {
+                    e.preventDefault();
+                    inputState.actionPrimary = true;
+                    if (activeSession.onPrimaryAction) activeSession.onPrimaryAction();
+                }, { passive: false });
+                document.getElementById('btnTouchDash').addEventListener('touchend', () => {
+                    inputState.actionPrimary = false;
+                });
+                document.getElementById('btnTouchPulse').addEventListener('touchstart', e => {
+                    e.preventDefault();
+                    if (activeSession.onSecondaryAction) activeSession.onSecondaryAction();
+                }, { passive: false });
+            } else if (meta.touchType === 'SINGLE_TAP') {
+                rightSlot.innerHTML = `
+                    <button class="act-circle" id="btnTouchFlap" style="width:86px; height:86px; background:radial-gradient(circle,#ffb703,#fb8500);">🚀<br>THRUST</button>
+                `;
+                document.getElementById('btnTouchFlap').addEventListener('touchstart', e => {
+                    e.preventDefault();
+                    if (activeSession.onPrimaryAction) activeSession.onPrimaryAction();
+                }, { passive: false });
+            } else if (meta.touchType === 'LR_PAD' || meta.touchType === 'LR_NITRO') {
+                leftSlot.innerHTML = `
+                    <div class="lr-pad">
+                        <button class="pad-btn" id="padLeftBtn">◀</button>
+                        <button class="pad-btn" id="padRightBtn">▶</button>
+                    </div>
+                `;
+                const bindHold = (el, prop) => {
+                    el.addEventListener('touchstart', e => { e.preventDefault(); inputState[prop] = true; }, { passive: false });
+                    el.addEventListener('touchend', () => { inputState[prop] = false; });
+                    el.addEventListener('touchcancel', () => { inputState[prop] = false; });
+                };
+                bindHold(document.getElementById('padLeftBtn'), 'left');
+                bindHold(document.getElementById('padRightBtn'), 'right');
+
+                if (meta.touchType === 'LR_NITRO') {
+                    rightSlot.innerHTML = `
+                        <button class="act-circle" id="btnTouchNitro" style="background:radial-gradient(circle,#00f5a0,#00f5d4);">🔥<br>NITRO</button>
+                    `;
+                    document.getElementById('btnTouchNitro').addEventListener('touchstart', e => {
+                        e.preventDefault();
+                        inputState.actionPrimary = true;
+                    }, { passive: false });
+                    document.getElementById('btnTouchNitro').addEventListener('touchend', () => {
+                        inputState.actionPrimary = false;
+                    });
+                }
+            }
+        }
+
+        function bindVirtualJoystick() {
+            const ring = document.getElementById('stageJoyRing');
+            const knob = document.getElementById('stageJoyKnob');
+            if (!ring || !knob) return;
+            let tid = null;
+
+            const update = t => {
+                const r = ring.getBoundingClientRect();
+                const cx = r.left + r.width / 2;
+                const cy = r.top + r.height / 2;
+                const max = r.width / 2 - 20;
+                let dx = t.clientX - cx;
+                let dy = t.clientY - cy;
+                const d = Math.hypot(dx, dy);
+                if (d > max) { dx = (dx / d) * max; dy = (dy / d) * max; }
+                knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+                inputState.joyX = dx / max;
+                inputState.joyY = dy / max;
+            };
+
+            ring.addEventListener('touchstart', e => {
+                e.preventDefault();
+                tid = e.changedTouches[0].identifier;
+                update(e.changedTouches[0]);
+            }, { passive: false });
+            ring.addEventListener('touchmove', e => {
+                e.preventDefault();
+                for (let t of e.changedTouches) if (t.identifier === tid) update(t);
+            }, { passive: false });
+            const reset = e => {
+                for (let t of e.changedTouches) {
+                    if (t.identifier === tid) {
+                        tid = null;
+                        inputState.joyX = 0;
+                        inputState.joyY = 0;
+                        knob.style.transform = 'translate(-50%, -50%)';
+                    }
+                }
+            };
+            ring.addEventListener('touchend', reset);
+            ring.addEventListener('touchcancel', reset);
+        }
+
+        /* =========================================================
+           5. HUB RENDERING, 5-DIGIT ROOMS & WALLET UI
+           ========================================================= */
+        let liveRooms = [
+            { code: '50291', gameId: 'cash_clash', host: 'AX-8192-4410', stake: 0, players: '3/4' },
+            { code: '77410', gameId: 'aviator', host: 'AX-3094-8821', stake: 20, players: '4/6' },
+            { code: '31904', gameId: 'mines', host: 'AX-6412-1105', stake: 50, players: '2/4' },
+            { code: '88215', gameId: 'flappy', host: 'AX-2910-7743', stake: 10, players: '3/4' },
+            { code: '64092', gameId: 'breaker', host: 'AX-9501-3382', stake: 0, players: '2/4' },
+            { code: '90518', gameId: 'racer', host: 'AX-4821-6099', stake: 50, players: '3/4' }
+        ];
+
+        function generateGameCardSVG(game) {
+            const bgMap = {
+                cash_clash: 'linear-gradient(135deg, #072227, #0b132b)',
+                aviator: 'linear-gradient(135deg, #2b0918, #120d26)',
+                mines: 'linear-gradient(135deg, #06281e, #0d172a)',
+                flappy: 'linear-gradient(135deg, #2b1d07, #111528)',
+                breaker: 'linear-gradient(135deg, #210b36, #0d1326)',
+                racer: 'linear-gradient(135deg, #082038, #0b1124)'
+            };
+            const icons = {
+                cash_clash: '⚡🪙',
+                aviator: '🚀📈',
+                mines: '💎💣',
+                flappy: '🛸🚧',
+                breaker: '🧱🔮',
+                racer: '🏎️🔥'
+            };
+            return `
+                <div class="game-art" style="background:${bgMap[game.id]}; border-bottom:1px solid rgba(255,255,255,0.06);">
+                    <div class="game-badge-top">
+                        <span class="tag-genre">${game.genre}</span>
+                        <span class="tag-mult">${game.maxMult}</span>
+                    </div>
+                    <div style="font-size:2.6rem; filter:drop-shadow(0 0 14px ${game.accent});">${icons[game.id]}</div>
+                </div>
+            `;
+        }
+
+        function renderGamesGrid() {
+            const grid = document.getElementById('gamesGrid');
+            grid.innerHTML = GAMES_CATALOG.map(g => {
+                const best = (userProfile && userProfile.highScores) ? (userProfile.highScores[g.id] || 0) : 0;
+                return `
+                    <article class="game-card">
+                        ${generateGameCardSVG(g)}
+                        <div class="game-body">
+                            <h3 class="game-title">${g.title}</h3>
+                            <p class="game-desc">${g.desc}</p>
+                            <div class="game-meta-row">
+                                <span>🟢 ${g.players}</span>
+                                <span style="color:${g.accent};">BEST: ${best}</span>
+                            </div>
+                            <div class="game-actions">
+                                <button class="btn-play-game" onclick="launchGameSession('${g.id}', { mode: 'SOLO', stake: 0 })">▶ PLAY SOLO</button>
+                                <button class="btn-room-game" onclick="openRoomCreatorFor('${g.id}')">🔑 5-DIGIT</button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            const select = document.getElementById('roomGameSelect');
+            select.innerHTML = GAMES_CATALOG.map(g => `<option value="${g.id}">${g.title}</option>`).join('');
+        }
+
+        function renderLiveRooms() {
+            const box = document.getElementById('activeRoomsGrid');
+            box.innerHTML = liveRooms.map(r => {
+                const g = GAMES_CATALOG.find(x => x.id === r.gameId) || GAMES_CATALOG[0];
+                return `
+                    <div class="live-room-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-family:var(--font-mono); font-weight:800; color:var(--gold); font-size:0.95rem;">ROOM #${r.code}</span>
+                            <span style="font-size:0.7rem; background:rgba(0,245,212,0.12); color:var(--cyan); padding:3px 8px; border-radius:6px; font-weight:700;">${g.title}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">
+                            <span>Host: ${r.host}</span>
+                            <span>Players: ${r.players}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                            <span style="font-family:var(--font-mono); font-weight:800; color:var(--emerald);">
+                                ${r.stake === 0 ? 'FREE ENTRY' : `STAKE ₹${r.stake} → WIN ₹${Math.round(r.stake * 2.8)}`}
+                            </span>
+                            <button class="btn-primary" style="padding:6px 12px; font-size:0.75rem;" onclick="join5DigitRoom('${r.code}')">JOIN</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function refreshWalletAndHubUI() {
+            if (!userProfile) return;
+            const bal = userProfile.balance.toFixed(2);
+            document.getElementById('navBalance').textContent = bal;
+            document.getElementById('paneBalance').textContent = bal;
+            document.getElementById('modalBalDisplay').textContent = bal;
+            document.getElementById('heroWins').textContent = userProfile.wins;
+
+            const ledgerHtml = userProfile.ledger.map(item => {
+                const isPlus = item.amount >= 0;
+                return `
+                    <div class="ledger-item">
+                        <div>
+                            <div style="font-weight:700; color:#fff;">${item.desc}</div>
+                            <div style="font-size:0.68rem; color:var(--text-muted); font-family:var(--font-mono);">${item.type} • ${item.time}</div>
+                        </div>
+                        <div style="font-family:var(--font-mono); font-weight:800; color:${isPlus ? 'var(--emerald)' : 'var(--gold)'};">
+                            ${isPlus ? '+' : '-'}₹${Math.abs(item.amount).toFixed(2)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('hubLedgerList').innerHTML = ledgerHtml;
+
+            const rivalsBoard = [
+                { id: userProfile.id + ' (YOU)', wins: userProfile.wins, bal: userProfile.balance, me: true },
+                { id: 'AX-9401-2281', wins: 19, bal: 2450.00, me: false },
+                { id: 'AX-5182-7730', wins: 14, bal: 1620.50, me: false },
+                { id: 'AX-3094-8821', wins: 11, bal: 980.00, me: false },
+                { id: 'AX-7721-1049', wins: 8, bal: 640.00, me: false }
+            ].sort((a, b) => b.wins - a.wins || b.bal - a.bal);
+
+            document.getElementById('leaderboardList').innerHTML = rivalsBoard.map((r, i) => `
+                <div class="ledger-item" style="${r.me ? 'border-color:var(--cyan); background:rgba(0,245,212,0.08);' : ''}">
+                    <span style="font-family:var(--font-mono); font-weight:800; color:${r.me ? 'var(--cyan)' : '#fff'};">#${i + 1} ${r.id}</span>
+                    <span style="font-family:var(--font-mono); color:var(--gold);">${r.wins} WINS • ₹${r.bal.toFixed(0)}</span>
+                </div>
+            `).join('');
+
+            renderGamesGrid();
+        }
+
+        /* =========================================================
+           6. 5-DIGIT ROOM CREATION & JOINING LOGIC
+           ========================================================= */
+        let selectedRoomFee = 0;
+
+        function rand5Digit() {
+            return String(Math.floor(10000 + Math.random() * 90000));
+        }
+
+        window.openRoomCreatorFor = function(gameId) {
+            document.getElementById('roomGameSelect').value = gameId;
+            document.getElementById('createRoomCodeInput').value = rand5Digit();
+            document.getElementById('createRoomModal').classList.remove('hidden');
+        };
+
+        document.getElementById('openCreateRoomModalBtn').addEventListener('click', () => {
+            openRoomCreatorFor('cash_clash');
+        });
+
+        document.getElementById('roll5DigitBtn').addEventListener('click', () => {
+            document.getElementById('createRoomCodeInput').value = rand5Digit();
+            sfx.coin();
+        });
+
+        document.querySelectorAll('#roomFeeChips .amt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#roomFeeChips .amt-btn').forEach(b => {
+                    b.style.borderColor = 'var(--border-subtle)';
+                    b.style.color = '#fff';
+                });
+                btn.style.borderColor = 'var(--emerald)';
+                btn.style.color = 'var(--emerald)';
+                selectedRoomFee = parseInt(btn.getAttribute('data-rfee'), 10);
+            });
+        });
+
+        document.getElementById('launchLiveRoomBtn').addEventListener('click', () => {
+            const gameId = document.getElementById('roomGameSelect').value;
+            const code = document.getElementById('createRoomCodeInput').value.trim();
+            if (!/^\d{5}$/.test(code)) {
+                showToast('⚠️ Enter an exact 5-digit Room Code!');
+                return;
+            }
+            if (selectedRoomFee > 0 && userProfile.balance < selectedRoomFee) {
+                showToast(`⚠️ Insufficient Balance! Need ₹${selectedRoomFee}`);
+                return;
+            }
+            liveRooms.unshift({
+                code,
+                gameId,
+                host: userProfile.id,
+                stake: selectedRoomFee,
+                players: '2/4'
+            });
+            renderLiveRooms();
+            document.getElementById('createRoomModal').classList.add('hidden');
+            launchGameSession(gameId, {
+                mode: 'LIVE',
+                roomCode: code,
+                stake: selectedRoomFee
+            });
+        });
+
+        window.join5DigitRoom = function(code) {
+            const clean = String(code || '').trim();
+            if (!/^\d{5}$/.test(clean)) {
+                showToast('⚠️ Enter a valid 5-digit code (e.g. 50291)');
+                return;
+            }
+            let room = liveRooms.find(r => r.code === clean);
+            if (!room) {
+                // Create instant dynamic live room for any 5-digit code entered
+                const pickGame = GAMES_CATALOG[parseInt(clean, 10) % GAMES_CATALOG.length].id;
+                room = { code: clean, gameId: pickGame, host: 'AX-LIVE-NODE', stake: 0, players: '2/4' };
+                liveRooms.unshift(room);
+                renderLiveRooms();
+            }
+            if (room.stake > 0 && userProfile.balance < room.stake) {
+                showToast(`⚠️ Need ₹${room.stake} balance to join Room #${clean}`);
+                return;
+            }
+            launchGameSession(room.gameId, {
+                mode: 'LIVE',
+                roomCode: room.code,
+                stake: room.stake
+            });
+        };
+
+        document.getElementById('quickJoinRoomBtn').addEventListener('click', () => {
+            join5DigitRoom(document.getElementById('quickRoomCodeInput').value);
+        });
+
+        /* =========================================================
+           7. UNIFIED GAME ENGINE CONTROLLER (CLEAN LOOP MANAGEMENT)
+           ========================================================= */
+        const activeSession = {
+            running: false,
+            gameId: null,
+            mode: 'SOLO',
+            roomCode: null,
+            stake: 0,
+            rafId: null,
+            intervals: [],
+            onPrimaryAction: null,
+            onSecondaryAction: null
+        };
+
+        function cleanupActiveSession() {
+            activeSession.running = false;
+            if (activeSession.rafId) {
+                cancelAnimationFrame(activeSession.rafId);
+                activeSession.rafId = null;
+            }
+            activeSession.intervals.forEach(id => clearInterval(id));
+            activeSession.intervals = [];
+            activeSession.onPrimaryAction = null;
+            activeSession.onSecondaryAction = null;
+
+            document.getElementById('domGameLayer').classList.add('hidden');
+            document.getElementById('domGameLayer').innerHTML = '';
+            document.getElementById('aviatorDock').classList.add('hidden');
+            document.getElementById('touchOverlay').classList.add('hidden');
+        }
+
+        window.launchGameSession = function(gameId, opts = { mode: 'SOLO', roomCode: null, stake: 0 }) {
+            cleanupActiveSession();
+            sfx.init();
+
+            const meta = GAMES_CATALOG.find(g => g.id === gameId);
+            if (!meta) return;
+
+            const stake = opts.stake || 0;
+            if (stake > 0) {
+                if (userProfile.balance < stake) {
+                    showToast(`⚠️ Insufficient balance! Need ₹${stake}`);
+                    return;
+                }
+                userProfile.balance -= stake;
+                addLedgerEntry('ROOM STAKE', `${meta.title} (#${opts.roomCode})`, -stake);
+            }
+
+            activeSession.running = true;
+            activeSession.gameId = gameId;
+            activeSession.mode = opts.mode || 'SOLO';
+            activeSession.roomCode = opts.roomCode || null;
+            activeSession.stake = stake;
+
+            document.body.classList.add('in-game-lock');
+            document.getElementById('hubView').classList.add('hidden');
+            document.getElementById('gameStage').classList.remove('hidden');
+            document.getElementById('matchResultModal').classList.add('hidden');
+
+            document.getElementById('hudGameTitle').textContent = meta.title.toUpperCase();
+            document.getElementById('hudRoomTag').textContent =
+                activeSession.mode === 'LIVE'
+                    ? `ROOM #${activeSession.roomCode} • POOL ₹${stake > 0 ? Math.round(stake * 2.8) : 25}`
+                    : 'SOLO PRACTICE';
+            document.getElementById('hudScoreBox').textContent = 'SCORE: 0';
+            document.getElementById('hudStakeBox').textContent = `EST WIN: ₹${stake > 0 ? (stake * 2.8).toFixed(2) : '5.00'}`;
+
+            configureStageTouchControls(gameId);
+
+            // Dispatch to specific game engine
+            if (gameId === 'cash_clash') startCashClashGame();
+            else if (gameId === 'aviator') startAviatorGame();
+            else if (gameId === 'mines') startMinesGame();
+            else if (gameId === 'flappy') startFlappyDroneGame();
+            else if (gameId === 'breaker') startBrickBreakerGame();
+            else if (gameId === 'racer') startTurboRacerGame();
+        };
+
+        function completeGameMatch({ won, score, cashWon, subtitle }) {
+            cleanupActiveSession();
+
+            if (score > (userProfile.highScores[activeSession.gameId] || 0)) {
+                userProfile.highScores[activeSession.gameId] = score;
+            }
+            if (won) {
+                userProfile.wins += 1;
+                sfx.win();
+            } else {
+                sfx.boom();
+            }
+
+            const finalCash = Number(cashWon.toFixed(2));
+            if (finalCash > 0) {
+                userProfile.balance += finalCash;
+                const gTitle = GAMES_CATALOG.find(g => g.id === activeSession.gameId)?.title || 'Arena';
+                addLedgerEntry('GAME WIN', `${gTitle}${activeSession.roomCode ? ' #' + activeSession.roomCode : ''}`, finalCash);
+            } else {
+                saveUserProfile();
+            }
+
+            document.getElementById('resIcon').textContent = won ? '🏆' : '💥';
+            document.getElementById('resTitle').textContent = won ? 'ARENA VICTORY!' : 'ROUND OVER';
+            document.getElementById('resSub').textContent = subtitle || `Final Score: ${score}`;
+            document.getElementById('resCashWon').textContent = `+₹${finalCash.toFixed(2)}`;
+            document.getElementById('matchResultModal').classList.remove('hidden');
+        }
+
+        function exitToHub() {
+            cleanupActiveSession();
+            document.body.classList.remove('in-game-lock');
+            document.getElementById('gameStage').classList.add('hidden');
+            document.getElementById('matchResultModal').classList.add('hidden');
+            document.getElementById('hubView').classList.remove('hidden');
+            refreshWalletAndHubUI();
+        }
+
+        document.getElementById('exitGameBtn').addEventListener('click', exitToHub);
+        document.getElementById('backToHubBtn').addEventListener('click', exitToHub);
+        document.getElementById('playAgainBtn').addEventListener('click', () => {
+            launchGameSession(activeSession.gameId, {
+                mode: activeSession.mode,
+                roomCode: activeSession.roomCode,
+                stake: activeSession.stake
+            });
+        });
+
+        function setupResponsiveCanvas() {
+            const canvas = document.getElementById('gameCanvas');
+            const body = document.getElementById('stageBody');
+            canvas.width = body.clientWidth || window.innerWidth;
+            canvas.height = body.clientHeight || (window.innerHeight - 52);
+            return { canvas, ctx: canvas.getContext('2d'), W: canvas.width, H: canvas.height };
+        }
+
+        /* =========================================================
+           GAME 1: CASH CLASH ARENA (TOP-DOWN SURVIVAL & COINS)
+           ========================================================= */
+        function startCashClashGame() {
+            let { canvas, ctx, W, H } = setupResponsiveCanvas();
+            let timeLeft = 45;
+            let lastTime = performance.now();
+
+            const p = { x: W / 2, y: H / 2, r: 17, coins: 0, energy: 100, pulseCd: 0, pulseRing: 0, shield: 3 };
+            const coins = [];
+            const drones = [];
+            const rivals = activeSession.mode === 'LIVE'
+                ? [
+                    { id: 'AX-8192', x: W * 0.25, y: H * 0.3, coins: 0, color: '#ff3b6b' },
+                    { id: 'AX-4410', x: W * 0.75, y: H * 0.3, coins: 0, color: '#ffb703' }
+                  ]
+                : [];
+
+            for (let i = 0; i < 20; i++) {
+                coins.push({ x: 40 + Math.random() * (W - 80), y: 40 + Math.random() * (H - 80), val: Math.random() < 0.2 ? 5 : 1, mag: false });
+            }
+            for (let i = 0; i < 4; i++) {
+                const a = Math.random() * Math.PI * 2;
+                drones.push({ x: 50, y: 50 + i * 70, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6, r: 16 });
+            }
+
+            activeSession.onSecondaryAction = () => {
+                if (p.pulseCd <= 0) {
+                    p.pulseCd = 5;
+                    p.pulseRing = 1;
+                    coins.forEach(c => { if (Math.hypot(p.x - c.x, p.y - c.y) < 260) c.mag = true; });
+                    sfx.jump();
+                }
+            };
+
+            function frame(now) {
+                if (!activeSession.running || activeSession.gameId !== 'cash_clash') return;
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+
+                timeLeft -= dt;
+                if (timeLeft <= 0) {
+                    const topRival = rivals.reduce((m, r) => Math.max(m, r.coins), 0);
+                    const won = activeSession.mode === 'SOLO' ? p.coins >= 15 : p.coins >= topRival;
+                    const cash = won
+                        ? (activeSession.stake > 0 ? activeSession.stake * 2.8 : p.coins * 0.25)
+                        : (p.coins * 0.05);
+                    completeGameMatch({
+                        won,
+                        score: p.coins,
+                        cashWon: cash,
+                        subtitle: `Collected ${p.coins} Cyber-Coins in 45s`
+                    });
+                    return;
+                }
+
+                let mx = inputState.joyX + (inputState.right ? 1 : 0) - (inputState.left ? 1 : 0);
+                let my = inputState.joyY + (inputState.down ? 1 : 0) - (inputState.up ? 1 : 0);
+                const len = Math.hypot(mx, my);
+                if (len > 1) { mx /= len; my /= len; }
+
+                const dashing = inputState.actionPrimary && p.energy > 5;
+                if (dashing) p.energy = Math.max(0, p.energy - 45 * dt);
+                else p.energy = Math.min(100, p.energy + 25 * dt);
+
+                if (p.pulseCd > 0) p.pulseCd = Math.max(0, p.pulseCd - dt);
+                if (p.pulseRing > 0) p.pulseRing = Math.max(0, p.pulseRing - dt * 2);
+                if (p.shield > 0) p.shield = Math.max(0, p.shield - dt);
+
+                const spd = dashing ? 8.2 : 5.0;
+                p.x = Math.max(24, Math.min(W - 24, p.x + mx * spd));
+                p.y = Math.max(24, Math.min(H - 24, p.y + my * spd));
+
+                while (coins.length < 22) {
+                    coins.push({ x: 40 + Math.random() * (W - 80), y: 40 + Math.random() * (H - 80), val: Math.random() < 0.2 ? 5 : 1, mag: false });
+                }
+
+                for (let i = coins.length - 1; i >= 0; i--) {
+                    const c = coins[i];
+                    if (c.mag) {
+                        c.x += (p.x - c.x) * 0.14;
+                        c.y += (p.y - c.y) * 0.14;
+                    }
+                    if (Math.hypot(p.x - c.x, p.y - c.y) < p.r + 12) {
+                        p.coins += c.val;
+                        sfx.coin();
+                        coins.splice(i, 1);
+                        continue;
+                    }
+                    for (const rv of rivals) {
+                        if (Math.hypot(rv.x - c.x, rv.y - c.y) < 26) {
+                            rv.coins += c.val;
+                            coins.splice(i, 1);
+                            break;
+                        }
+                    }
+                }
+
+                rivals.forEach(rv => {
+                    const target = coins[0];
+                    if (target) {
+                        const a = Math.atan2(target.y - rv.y, target.x - rv.x);
+                        rv.x += Math.cos(a) * 3.8;
+                        rv.y += Math.sin(a) * 3.8;
+                    }
+                });
+
+                drones.forEach(d => {
+                    d.x += d.vx;
+                    d.y += d.vy;
+                    if (d.x < 24 || d.x > W - 24) d.vx *= -1;
+                    if (d.y < 24 || d.y > H - 24) d.vy *= -1;
+                    if (Math.hypot(p.x - d.x, p.y - d.y) < p.r + d.r && p.shield <= 0) {
+                        p.coins = Math.max(0, p.coins - 4);
+                        p.shield = 2.0;
+                        sfx.boom();
+                    }
+                });
+
+                document.getElementById('hudScoreBox').textContent = `COINS: ${p.coins} • ${Math.ceil(timeLeft)}s`;
+
+                // Render
+                ctx.fillStyle = '#06080f';
+                ctx.fillRect(0, 0, W, H);
+
+                if (p.pulseRing > 0) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, (1 - p.pulseRing) * 260, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(255, 183, 3, ${p.pulseRing})`;
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+
+                coins.forEach(c => {
+                    ctx.fillStyle = c.val > 1 ? '#00f5a0' : '#ffb703';
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, c.val > 1 ? 12 : 9, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                drones.forEach(d => {
+                    ctx.fillStyle = '#ff3b6b';
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                rivals.forEach(rv => {
+                    ctx.fillStyle = rv.color;
+                    ctx.beginPath();
+                    ctx.arc(rv.x, rv.y, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px JetBrains Mono';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${rv.id} (${rv.coins})`, rv.x, rv.y - 20);
+                });
+
+                ctx.fillStyle = dashing ? '#00f5a0' : '#00f5d4';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                if (p.shield > 0) {
+                    ctx.strokeStyle = '#00f5d4';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r + 7, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                activeSession.rafId = requestAnimationFrame(frame);
+            }
+            activeSession.rafId = requestAnimationFrame(frame);
+        }
+
+        /* =========================================================
+           GAME 2: CYBER AVIATOR / CRASH X (MULTIPLIER JET)
+           ========================================================= */
+        function startAviatorGame() {
+            const { ctx, W, H } = setupResponsiveCanvas();
+            const dock = document.getElementById('aviatorDock');
+            const actionBtn = document.getElementById('aviatorActionBtn');
+            const stakeInput = document.getElementById('aviatorStakeInput');
+            dock.classList.remove('hidden');
+
+            if (activeSession.stake > 0) {
+                stakeInput.value = activeSession.stake;
+            }
+
+            let state = 'IDLE'; // 'IDLE' | 'FLYING' | 'CRASHED'
+            let mult = 1.00;
+            let crashAt = 2.50;
+            let betAmount = 0;
+            let cashedOut = false;
+            let history = [1.84, 4.12, 1.19, 8.45, 2.30];
+            let jetPoints = [];
+
+            function startFlight() {
+                betAmount = Math.max(0, parseFloat(stakeInput.value) || 0);
+                if (betAmount > userProfile.balance) {
+                    showToast('⚠️ Insufficient wallet balance!');
+                    return;
+                }
+                if (betAmount > 0) {
+                    userProfile.balance -= betAmount;
+                    addLedgerEntry('AVIATOR BET', 'Cyber Aviator X Stake', -betAmount);
+                }
+
+                // Fair randomized crash point (weighted)
+                const r = Math.random();
+                crashAt = r < 0.12 ? 1.05 : Number((1.15 + Math.pow(Math.random(), 2.2) * 14).toFixed(2));
+                mult = 1.00;
+                cashedOut = false;
+                state = 'FLYING';
+                jetPoints = [];
+                sfx.jump();
+            }
+
+            function cashOutFlight() {
+                if (state !== 'FLYING' || cashedOut) return;
+                cashedOut = true;
+                const wonCash = betAmount > 0 ? Number((betAmount * mult).toFixed(2)) : Number((mult * 2).toFixed(2));
+                userProfile.balance += wonCash;
+                userProfile.wins += 1;
+                if (Math.round(mult * 100) > (userProfile.highScores.aviator || 0)) {
+                    userProfile.highScores.aviator = Math.round(mult * 100);
+                }
+                addLedgerEntry('AVIATOR WIN', `Cashed Out @ ${mult.toFixed(2)}x`, wonCash);
+                sfx.win();
+                showToast(`🚀 CASHED OUT @ ${mult.toFixed(2)}x (+₹${wonCash.toFixed(2)})`);
+            }
+
+            actionBtn.onclick = () => {
+                if (state === 'IDLE' || state === 'CRASHED') startFlight();
+                else if (state === 'FLYING' && !cashedOut) cashOutFlight();
+            };
+            activeSession.onPrimaryAction = () => actionBtn.onclick();
+
+            function frame() {
+                if (!activeSession.running || activeSession.gameId !== 'aviator') return;
+
+                if (state === 'FLYING') {
+                    mult += 0.008 + mult * 0.0055;
+                    const progress = Math.min(1, (mult - 1) / 6);
+                    jetPoints.push({ x: W * 0.12 + progress * (W * 0.72), y: H * 0.72 - Math.pow(progress, 0.85) * (H * 0.48) });
+                    if (jetPoints.length > 60) jetPoints.shift();
+
+                    if (!cashedOut) {
+                        const potential = betAmount > 0 ? (betAmount * mult).toFixed(2) : (mult * 2).toFixed(2);
+                        actionBtn.textContent = `💰 CASH OUT ₹${potential}`;
+                        actionBtn.style.background = 'linear-gradient(135deg, #ffb703, #fb8500)';
+                    } else {
+                        actionBtn.textContent = '✅ LOCKED IN!';
+                        actionBtn.style.background = 'rgba(0,245,160,0.25)';
+                    }
+
+                    if (mult >= crashAt) {
+                        state = 'CRASHED';
+                        history.unshift(Number(crashAt.toFixed(2)));
+                        if (history.length > 7) history.pop();
+                        sfx.boom();
+                        actionBtn.textContent = '🚀 LAUNCH NEXT FLIGHT';
+                        actionBtn.style.background = 'linear-gradient(135deg, #00f5d4, #00f5a0)';
+                    }
+                } else if (state === 'IDLE') {
+                    actionBtn.textContent = '🚀 PLACE BET & LAUNCH';
+                }
+
+                document.getElementById('hudScoreBox').textContent = `MULT: ${mult.toFixed(2)}x`;
+                document.getElementById('hudStakeBox').textContent = `WALLET: ₹${userProfile.balance.toFixed(2)}`;
+
+                // Render Aviator Canvas
+                ctx.fillStyle = '#06080f';
+                ctx.fillRect(0, 0, W, H);
+
+                // History pills at top
+                history.forEach((h, idx) => {
+                    ctx.fillStyle = h >= 2 ? 'rgba(0,245,160,0.18)' : 'rgba(255,59,107,0.2)';
+                    ctx.fillRect(18 + idx * 66, 14, 58, 24);
+                    ctx.fillStyle = h >= 2 ? '#00f5a0' : '#ff3b6b';
+                    ctx.font = 'bold 11px JetBrains Mono';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${h.toFixed(2)}x`, 47 + idx * 66, 30);
+                });
+
+                // Flight Curve
+                if (jetPoints.length > 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(jetPoints[0].x, jetPoints[0].y);
+                    jetPoints.forEach(pt => ctx.lineTo(pt.x, pt.y));
+                    ctx.strokeStyle = state === 'CRASHED' ? '#ff3b6b' : '#00f5d4';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+
+                    const tip = jetPoints[jetPoints.length - 1];
+                    ctx.font = '28px sans-serif';
+                    ctx.fillText(state === 'CRASHED' ? '💥' : '🚀', tip.x, tip.y - 6);
+                }
+
+                // Giant Center Multiplier Readout
+                ctx.fillStyle = state === 'CRASHED' ? '#ff3b6b' : (cashedOut ? '#00f5a0' : '#ffffff');
+                ctx.font = '800 54px JetBrains Mono';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${mult.toFixed(2)}x`, W / 2, H * 0.42);
+
+                ctx.font = '700 15px Space Grotesk';
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(
+                    state === 'CRASHED'
+                        ? `FLEW AWAY @ ${crashAt.toFixed(2)}x!`
+                        : (state === 'FLYING' ? 'CLIMBING — HIT CASH OUT ANYTIME!' : 'SET YOUR STAKE BELOW & LAUNCH'),
+                    W / 2,
+                    H * 0.42 + 34
+                );
+
+                activeSession.rafId = requestAnimationFrame(frame);
+            }
+            activeSession.rafId = requestAnimationFrame(frame);
+        }
+
+        /* =========================================================
+           GAME 3: NEON MINES 5x5 (GRID RISK & GEM HUNTER)
+           ========================================================= */
+        function startMinesGame() {
+            const { ctx, W, H } = setupResponsiveCanvas();
+            ctx.fillStyle = '#06080f';
+            ctx.fillRect(0, 0, W, H);
+
+            const domLayer = document.getElementById('domGameLayer');
+            domLayer.classList.remove('hidden');
+
+            let stake = activeSession.stake > 0 ? activeSession.stake : 20;
+            let mineCount = 3;
+            let playing = false;
+            let board = [];
+            let revealed = [];
+            let safeFound = 0;
+            let currentMult = 1.0;
+
+            function renderMinesUI() {
+                const winVal = (stake * currentMult).toFixed(2);
+                document.getElementById('hudScoreBox').textContent = `GEMS: ${safeFound} (${currentMult.toFixed(2)}x)`;
+                document.getElementById('hudStakeBox').textContent = `CASH OUT: ₹${winVal}`;
+
+                domLayer.innerHTML = `
+                    <div class="mines-wrapper">
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <h3 style="color:var(--cyan); font-size:1.1rem;">💎 NEON MINES 5x5</h3>
+                            <div>
+                                <label style="font-size:0.72rem; color:var(--text-muted); display:block; margin-bottom:4px;">Bet Stake (₹)</label>
+                                <input type="number" id="minesStakeIn" class="cyber-input" value="${stake}" ${playing ? 'disabled' : ''}>
+                            </div>
+                            <div>
+                                <label style="font-size:0.72rem; color:var(--text-muted); display:block; margin-bottom:4px;">Plasma Mines (Higher Risk = Higher Mult)</label>
+                                <select id="minesCountSel" class="cyber-input" ${playing ? 'disabled' : ''}>
+                                    <option value="3" ${mineCount === 3 ? 'selected' : ''}>3 Mines (Balanced)</option>
+                                    <option value="5" ${mineCount === 5 ? 'selected' : ''}>5 Mines (High Payout)</option>
+                                    <option value="10" ${mineCount === 10 ? 'selected' : ''}>10 Mines (Extreme 24x)</option>
+                                </select>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.35); padding:10px; border-radius:10px; font-family:var(--font-mono); font-size:0.78rem;">
+                                <div>Multiplier: <strong style="color:var(--gold);">${currentMult.toFixed(2)}x</strong></div>
+                                <div>Payout: <strong style="color:var(--emerald);">₹${winVal}</strong></div>
+                            </div>
+                            ${!playing
+                                ? `<button class="btn-primary" id="startMinesRoundBtn">⚡ START GRID ROUND</button>`
+                                : `<button class="btn-primary" id="cashoutMinesBtn" style="background:linear-gradient(135deg,#ffb703,#fb8500);" ${safeFound === 0 ? 'disabled' : ''}>💰 CASH OUT ₹${winVal}</button>`
+                            }
+                        </div>
+
+                        <div class="mines-grid-5x5" id="minesTilesBox">
+                            ${Array.from({ length: 25 }).map((_, idx) => {
+                                const isRev = revealed[idx];
+                                const isMine = board[idx] === 'M';
+                                const cls = isRev ? (isMine ? 'revealed boom' : 'revealed safe') : '';
+                                const icon = isRev ? (isMine ? '💣' : '💎') : '✦';
+                                return `<div class="mine-tile ${cls}" data-idx="${idx}">${icon}</div>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+
+                if (!playing) {
+                    document.getElementById('startMinesRoundBtn').onclick = () => {
+                        stake = Math.max(0, parseFloat(document.getElementById('minesStakeIn').value) || 0);
+                        mineCount = parseInt(document.getElementById('minesCountSel').value, 10);
+                        if (stake > userProfile.balance) {
+                            showToast('⚠️ Insufficient Wallet Balance!');
+                            return;
+                        }
+                        if (stake > 0) {
+                            userProfile.balance -= stake;
+                            addLedgerEntry('MINES STAKE', `Neon Mines (${mineCount} Mines)`, -stake);
+                        }
+                        board = Array(25).fill('G');
+                        let placed = 0;
+                        while (placed < mineCount) {
+                            const r = Math.floor(Math.random() * 25);
+                            if (board[r] !== 'M') { board[r] = 'M'; placed++; }
+                        }
+                        revealed = Array(25).fill(false);
+                        safeFound = 0;
+                        currentMult = 1.0;
+                        playing = true;
+                        sfx.jump();
+                        renderMinesUI();
+                    };
+                } else {
+                    const coBtn = document.getElementById('cashoutMinesBtn');
+                    if (coBtn) {
+                        coBtn.onclick = () => {
+                            if (safeFound === 0) return;
+                            playing = false;
+                            revealed = Array(25).fill(true);
+                            const payout = stake > 0 ? Number((stake * currentMult).toFixed(2)) : Number((safeFound * 1.5).toFixed(2));
+                            userProfile.balance += payout;
+                            userProfile.wins += 1;
+                            if (safeFound > (userProfile.highScores.mines || 0)) userProfile.highScores.mines = safeFound;
+                            addLedgerEntry('MINES WIN', `Neon Mines (${safeFound} Gems @ ${currentMult.toFixed(2)}x)`, payout);
+                            sfx.win();
+                            showToast(`💎 Cashed Out ₹${payout.toFixed(2)}!`);
+                            renderMinesUI();
+                        };
+                    }
+                }
+
+                document.querySelectorAll('.mine-tile').forEach(tile => {
+                    tile.onclick = () => {
+                        if (!playing) return;
+                        const idx = parseInt(tile.getAttribute('data-idx'), 10);
+                        if (revealed[idx]) return;
+                        revealed[idx] = true;
+
+                        if (board[idx] === 'M') {
+                            playing = false;
+                            revealed = Array(25).fill(true);
+                            sfx.boom();
+                            showToast('💥 BOOM! Hit a Plasma Mine!');
+                        } else {
+                            safeFound += 1;
+                            const stepBoost = 1 + (mineCount / (26 - safeFound)) * 1.35;
+                            currentMult = Number((currentMult * stepBoost).toFixed(2));
+                            sfx.coin();
+                        }
+                        renderMinesUI();
+                    };
+                });
+            }
+
+            renderMinesUI();
+        }
+
+        /* =========================================================
+           GAME 4: CYBER FLAPPY / DRONE DASH
+           ========================================================= */
+        function startFlappyDroneGame() {
+            const { canvas, ctx, W, H } = setupResponsiveCanvas();
+            const drone = { x: W * 0.25, y: H * 0.45, vy: 0, r: 16 };
+            const pipes = [];
+            let score = 0;
+            let pipeTimer = 0;
+
+            const thrust = () => {
+                drone.vy = -7.2;
+                sfx.jump();
+            };
+            activeSession.onPrimaryAction = thrust;
+            canvas.onclick = thrust;
+
+            function frame() {
+                if (!activeSession.running || activeSession.gameId !== 'flappy') return;
+
+                drone.vy += 0.36;
+                drone.y += drone.vy;
+
+                pipeTimer += 1;
+                if (pipeTimer % 95 === 0) {
+                    const gap = Math.max(135, H * 0.28);
+                    const topH = 60 + Math.random() * (H - gap - 140);
+                    pipes.push({ x: W + 30, top: topH, gap, w: 46, passed: false });
+                }
+
+                for (let i = pipes.length - 1; i >= 0; i--) {
+                    const p = pipes[i];
+                    p.x -= 3.8;
+
+                    if (!p.passed && p.x + p.w < drone.x) {
+                        p.passed = true;
+                        score += 1;
+                        sfx.coin();
+                    }
+
+                    // Collision check
+                    const hitX = drone.x + drone.r > p.x && drone.x - drone.r < p.x + p.w;
+                    const hitY = drone.y - drone.r < p.top || drone.y + drone.r > p.top + p.gap;
+                    if ((hitX && hitY) || drone.y < 10 || drone.y > H - 10) {
+                        const won = score >= 5;
+                        const cash = won ? (activeSession.stake > 0 ? activeSession.stake * 2.5 : score * 0.5) : 0;
+                        completeGameMatch({
+                            won,
+                            score,
+                            cashWon: cash,
+                            subtitle: `Cleared ${score} Neon Laser Gates`
+                        });
+                        return;
+                    }
+
+                    if (p.x + p.w < -20) pipes.splice(i, 1);
+                }
+
+                document.getElementById('hudScoreBox').textContent = `GATES: ${score}`;
+
+                ctx.fillStyle = '#06080f';
+                ctx.fillRect(0, 0, W, H);
+
+                pipes.forEach(p => {
+                    ctx.fillStyle = '#ff3b6b';
+                    ctx.fillRect(p.x, 0, p.w, p.top);
+                    ctx.fillRect(p.x, p.top + p.gap, p.w, H - (p.top + p.gap));
+                });
+
+                ctx.fillStyle = '#ffb703';
+                ctx.beginPath();
+                ctx.arc(drone.x, drone.y, drone.r, 0, Math.PI * 2);
+                ctx.fill();
+
+                activeSession.rafId = requestAnimationFrame(frame);
+            }
+            activeSession.rafId = requestAnimationFrame(frame);
+        }
+
+        /* =========================================================
+           GAME 5: NEON BRICK BREAKER / CYBER PONG
+           ========================================================= */
+        function startBrickBreakerGame() {
+            const { canvas, ctx, W, H } = setupResponsiveCanvas();
+            const padW = Math.min(130, W * 0.24);
+            const paddle = { x: W / 2 - padW / 2, y: H - 48, w: padW, h: 14 };
+            const ball = { x: W / 2, y: H - 70, vx: 4.2, vy: -4.6, r: 9 };
+
+            const cols = Math.max(5, Math.floor((W - 40) / 72));
+            const rows = 4;
+            const brickW = (W - 40 - (cols - 1) * 8) / cols;
+            const bricks = [];
+            const colors = ['#00f5d4', '#9d4edd', '#ffb703', '#00f5a0'];
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    bricks.push({
+                        x: 20 + c * (brickW + 8),
+                        y: 36 + r * 28,
+                        w: brickW,
+                        h: 20,
+                        alive: true,
+                        color: colors[r % colors.length]
+                    });
+                }
+            }
+
+            let score = 0;
+
+            canvas.onmousemove = e => {
+                const rect = canvas.getBoundingClientRect();
+                paddle.x = Math.max(10, Math.min(W - paddle.w - 10, e.clientX - rect.left - paddle.w / 2));
+            };
+
+            function frame() {
+                if (!activeSession.running || activeSession.gameId !== 'breaker') return;
+
+                if (inputState.left) paddle.x = Math.max(10, paddle.x - 8);
+                if (inputState.right) paddle.x = Math.min(W - paddle.w - 10, paddle.x + 8);
+
+                ball.x += ball.vx;
+                ball.y += ball.vy;
+
+                if (ball.x < ball.r || ball.x > W - ball.r) ball.vx *= -1;
+                if (ball.y < ball.r) ball.vy *= -1;
+
+                // Paddle bounce
+                if (ball.y + ball.r >= paddle.y && ball.y - ball.r <= paddle.y + paddle.h &&
+                    ball.x >= paddle.x && ball.x <= paddle.x + paddle.w) {
+                    const hitOffset = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+                    ball.vx = hitOffset * 5.8;
+                    ball.vy = -Math.abs(ball.vy);
+                    sfx.jump();
+                }
+
+                let aliveCount = 0;
+                bricks.forEach(b => {
+                    if (!b.alive) return;
+                    aliveCount++;
+                    if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w &&
+                        ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+                        b.alive = false;
+                        ball.vy *= -1;
+                        score += 10;
+                        sfx.coin();
+                    }
+                });
+
+                if (aliveCount === 0 || ball.y > H + 20) {
+                    const won = aliveCount === 0 || score >= 100;
+                    const cash = won ? (activeSession.stake > 0 ? activeSession.stake * 2.5 : score * 0.05) : 0;
+                    completeGameMatch({
+                        won,
+                        score,
+                        cashWon: cash,
+                        subtitle: aliveCount === 0 ? 'Stage Cleared 100%!' : `Brick Score: ${score}`
+                    });
+                    return;
+                }
+
+                document.getElementById('hudScoreBox').textContent = `SCORE: ${score}`;
+
+                ctx.fillStyle = '#06080f';
+                ctx.fillRect(0, 0, W, H);
+
+                bricks.forEach(b => {
+                    if (!b.alive) return;
+                    ctx.fillStyle = b.color;
+                    ctx.fillRect(b.x, b.y, b.w, b.h);
+                });
+
+                ctx.fillStyle = '#00f5d4';
+                ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+                ctx.fill();
+
+                activeSession.rafId = requestAnimationFrame(frame);
+            }
+            activeSession.rafId = requestAnimationFrame(frame);
+        }
+
+        /* =========================================================
+           GAME 6: TURBO DRIFT / HIGHWAY DODGE (3-LANE RACER)
+           ========================================================= */
+        function startTurboRacerGame() {
+            const { ctx, W, H } = setupResponsiveCanvas();
+            const roadW = Math.min(360, W - 32);
+            const roadX = (W - roadW) / 2;
+            const laneW = roadW / 3;
+
+            let lane = 1; // 0, 1, 2
+            let carX = roadX + laneW * 1.5;
+            const carY = H - 95;
+            let score = 0;
+            let tick = 0;
+            let roadScroll = 0;
+            const entities = []; // { lane, y, type: 'TRAFFIC' | 'ORB' }
+
+            let moveLock = false;
+            function shiftLane(dir) {
+                if (moveLock) return;
+                lane = Math.max(0, Math.min(2, lane + dir));
+                moveLock = true;
+                setTimeout(() => { moveLock = false; }, 110);
+            }
+
+            function frame() {
+                if (!activeSession.running || activeSession.gameId !== 'racer') return;
+
+                if (inputState.left) shiftLane(-1);
+                if (inputState.right) shiftLane(1);
+
+                const targetX = roadX + laneW * (lane + 0.5);
+                carX += (targetX - carX) * 0.22;
+
+                const speed = (inputState.actionPrimary ? 9.5 : 6.0) + Math.min(5, score * 0.04);
+                roadScroll = (roadScroll + speed) % 48;
+                tick++;
+
+                if (tick % 38 === 0) {
+                    const rLane = Math.floor(Math.random() * 3);
+                    const isOrb = Math.random() < 0.35;
+                    entities.push({ lane: rLane, y: -50, type: isOrb ? 'ORB' : 'TRAFFIC' });
+                }
+
+                for (let i = entities.length - 1; i >= 0; i--) {
+                    const e = entities[i];
+                    e.y += speed;
+                    const ex = roadX + laneW * (e.lane + 0.5);
+
+                    if (Math.abs(ex - carX) < laneW * 0.45 && Math.abs(e.y - carY) < 42) {
+                        if (e.type === 'ORB') {
+                            score += 10;
+                            sfx.coin();
+                            entities.splice(i, 1);
+                            continue;
+                        } else {
+                            const won = score >= 40;
+                            const cash = won ? (activeSession.stake > 0 ? activeSession.stake * 2.6 : score * 0.1) : 0;
+                            completeGameMatch({
+                                won,
+                                score,
+                                cashWon: cash,
+                                subtitle: `Highway Distance & Orbs: ${score} pts`
+                            });
+                            return;
+                        }
+                    }
+
+                    if (e.y > H + 60) {
+                        score += 2;
+                        entities.splice(i, 1);
+                    }
+                }
+
+                document.getElementById('hudScoreBox').textContent = `DIST: ${score}`;
+
+                // Render Highway
+                ctx.fillStyle = '#06080f';
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = '#0f1626';
+                ctx.fillRect(roadX, 0, roadW, H);
+
+                ctx.strokeStyle = '#00f5d4';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(roadX, 0, roadW, H);
+
+                // Dashed Lane Dividers
+                ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+                ctx.setLineDash([24, 24]);
+                ctx.lineDashOffset = -roadScroll;
+                for (let l = 1; l <= 2; l++) {
+                    ctx.beginPath();
+                    ctx.moveTo(roadX + laneW * l, 0);
+                    ctx.lineTo(roadX + laneW * l, H);
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]);
+
+                // Traffic & Orbs
+                entities.forEach(e => {
+                    const ex = roadX + laneW * (e.lane + 0.5);
+                    if (e.type === 'ORB') {
+                        ctx.fillStyle = '#00f5a0';
+                        ctx.beginPath();
+                        ctx.arc(ex, e.y, 13, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = '#ff3b6b';
+                        ctx.fillRect(ex - 18, e.y - 26, 36, 52);
+                    }
+                });
+
+                // Player Cyber Car
+                ctx.fillStyle = inputState.actionPrimary ? '#ffb703' : '#00f5d4';
+                ctx.fillRect(carX - 18, carY - 26, 36, 52);
+
+                activeSession.rafId = requestAnimationFrame(frame);
+            }
+            activeSession.rafId = requestAnimationFrame(frame);
+        }
+
+        /* =========================================================
+           8. DEPOSIT, WITHDRAWAL & UI EVENT WIRING
+           ========================================================= */
+        function showToast(msg) {
+            const el = document.getElementById('toastMsg');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function openWalletModal(mode = 'DEPOSIT') {
+            refreshWalletAndHubUI();
+            document.getElementById('walletModal').classList.remove('hidden');
+            if (mode === 'WITHDRAW') {
+                document.getElementById('tabWitModal').click();
+            } else {
+                document.getElementById('tabDepModal').click();
+            }
+        }
+
+        document.getElementById('openDepositModalBtn').addEventListener('click', () => openWalletModal('DEPOSIT'));
+        document.getElementById('navWalletPill').addEventListener('click', () => openWalletModal('DEPOSIT'));
+        document.getElementById('paneDepositBtn').addEventListener('click', () => openWalletModal('DEPOSIT'));
+        document.getElementById('paneWithdrawBtn').addEventListener('click', () => openWalletModal('WITHDRAW'));
+
+        document.getElementById('tabDepModal').addEventListener('click', () => {
+            document.getElementById('tabDepModal').classList.add('active');
+            document.getElementById('tabWitModal').classList.remove('active');
+            document.getElementById('depositFormPane').classList.remove('hidden');
+            document.getElementById('withdrawFormPane').classList.add('hidden');
+        });
+
+        document.getElementById('tabWitModal').addEventListener('click', () => {
+            document.getElementById('tabWitModal').classList.add('active');
+            document.getElementById('tabDepModal').classList.remove('active');
+            document.getElementById('withdrawFormPane').classList.remove('hidden');
+            document.getElementById('depositFormPane').classList.add('hidden');
+        });
+
+        document.querySelectorAll('[data-qdep]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('depAmtInput').value = btn.getAttribute('data-qdep');
+            });
+        });
+
+        document.getElementById('submitDepositBtn').addEventListener('click', () => {
+            const amt = parseFloat(document.getElementById('depAmtInput').value);
+            const utr = document.getElementById('depUtrInput').value.trim() || `UPI#${Math.floor(100000 + Math.random() * 900000)}`;
+            if (isNaN(amt) || amt < 10 || amt > 50000) {
+                showToast('⚠️ Enter valid deposit between ₹10 and ₹50,000');
+                return;
+            }
+            userProfile.balance += amt;
+            addLedgerEntry('DEPOSIT', `UPI Deposit (${utr})`, amt);
+            sfx.win();
+            document.getElementById('walletModal').classList.add('hidden');
+            showToast(`✅ ₹${amt.toFixed(2)} Added to Wallet!`);
+        });
+
+        document.getElementById('submitWithdrawBtn').addEventListener('click', () => {
+            const amt = parseFloat(document.getElementById('witAmtInput').value);
+            const upi = document.getElementById('witUpiInput').value.trim();
+            if (isNaN(amt) || amt < 50) {
+                showToast('⚠️ Minimum withdrawal is ₹50');
+                return;
+            }
+            if (amt > userProfile.balance) {
+                showToast('⚠️ Insufficient wallet balance!');
+                return;
+            }
+            if (!upi || upi.length < 4) {
+                showToast('⚠️ Enter a valid UPI ID or Bank account');
+                return;
+            }
+            userProfile.balance -= amt;
+            const ref = 'WD' + Math.floor(10000 + Math.random() * 90000);
+            addLedgerEntry('WITHDRAWAL', `Payout → ${upi} (${ref})`, -amt);
+            sfx.coin();
+            document.getElementById('walletModal').classList.add('hidden');
+            showToast(`💸 ₹${amt.toFixed(2)} Withdrawal Ticket Created (${ref})`);
+        });
+
+        document.querySelectorAll('[data-close]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById(btn.getAttribute('data-close')).classList.add('hidden');
+            });
+        });
+
+        // Hub Tabs Navigation
+        document.querySelectorAll('[data-hubtab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-hubtab]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                ['roomsPane', 'walletPane', 'leaderPane'].forEach(id => document.getElementById(id).classList.add('hidden'));
+                document.getElementById(btn.getAttribute('data-hubtab')).classList.remove('hidden');
+            });
+        });
+
+        document.getElementById('refreshRoomsBtn').addEventListener('click', () => {
+            liveRooms[0].code = rand5Digit();
+            renderLiveRooms();
+            showToast('🌐 Live 5-Digit Rooms Updated');
+        });
+
+        document.getElementById('copyPlayerIdBtn').addEventListener('click', () => {
+            if (!userProfile) return;
+            const ta = document.createElement('textarea');
+            ta.value = userProfile.id;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            showToast(`📋 Copied IP Player ID: ${userProfile.id}`);
+        });
+
+        document.getElementById('soundToggleBtn').addEventListener('click', e => {
+            sfx.muted = !sfx.muted;
+            e.target.textContent = sfx.muted ? '🔇' : '🔊';
+            showToast(sfx.muted ? '🔇 Sound Muted' : '🔊 Sound On');
+        });
+
+        document.getElementById('logoHomeBtn').addEventListener('click', () => {
+            if (activeSession.running) exitToHub();
+        });
+
+        // Initialize Hub & IP Profile
+        renderGamesGrid();
+        renderLiveRooms();
+        bootstrapIpIdentity();
+    </script>
+</body>
+</html>
